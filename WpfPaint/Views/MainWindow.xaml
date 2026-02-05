@@ -1,0 +1,176 @@
+<Window x:Class="WpfPaint.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:WpfPaint.Views"
+        xmlns:vm="clr-namespace:WpfPaint.ViewModels"
+        xmlns:models="clr-namespace:WpfPaint.Models"
+        xmlns:helpers="clr-namespace:WpfPaint.Helpers"
+        mc:Ignorable="d"
+        Title="WPF Paint" Height="700" Width="1000">
+    <Window.DataContext>
+        <vm:MainViewModel/>
+    </Window.DataContext>
+    <Window.Resources>
+        <helpers:ColorToBrushConverter x:Key="ColorToBrushConverter"/>
+        <helpers:FlipConverter x:Key="FlipConverter"/>
+        <helpers:PointsToGeometryConverter x:Key="PointsToGeometryConverter"/>
+
+        <DataTemplate DataType="{x:Type models:PathModel}">
+            <Polyline Points="{Binding Points}"
+                      Stroke="{Binding StrokeColor, Converter={StaticResource ColorToBrushConverter}}"
+                      StrokeThickness="{Binding StrokeThickness}"
+                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type models:LineModel}">
+            <Line X1="{Binding StartPoint.X}" Y1="{Binding StartPoint.Y}"
+                  X2="{Binding EndPoint.X}" Y2="{Binding EndPoint.Y}"
+                  Stroke="{Binding StrokeColor, Converter={StaticResource ColorToBrushConverter}}"
+                  StrokeThickness="{Binding StrokeThickness}"/>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type models:RectangleModel}">
+            <Rectangle Width="{Binding Width}" Height="{Binding Height}"
+                       Fill="{Binding FillColor, Converter={StaticResource ColorToBrushConverter}}"
+                       Stroke="{Binding StrokeColor, Converter={StaticResource ColorToBrushConverter}}"
+                       StrokeThickness="{Binding StrokeThickness}"/>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type models:EllipseModel}">
+            <Ellipse Width="{Binding Width}" Height="{Binding Height}"
+                     Fill="{Binding FillColor, Converter={StaticResource ColorToBrushConverter}}"
+                     Stroke="{Binding StrokeColor, Converter={StaticResource ColorToBrushConverter}}"
+                     StrokeThickness="{Binding StrokeThickness}"/>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type models:TriangleModel}">
+            <Polygon Points="{Binding Points}"
+                     Fill="{Binding FillColor, Converter={StaticResource ColorToBrushConverter}}"
+                     Stroke="{Binding StrokeColor, Converter={StaticResource ColorToBrushConverter}}"
+                     StrokeThickness="{Binding StrokeThickness}"/>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type models:TextModel}">
+            <TextBlock Text="{Binding Text}"
+                       FontFamily="{Binding FontFamily}"
+                       FontSize="{Binding FontSize}"
+                       Foreground="{Binding StrokeColor, Converter={StaticResource ColorToBrushConverter}}">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsBold}" Value="True">
+                                <Setter Property="FontWeight" Value="Bold"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsItalic}" Value="True">
+                                <Setter Property="FontStyle" Value="Italic"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type models:AirbrushModel}">
+            <Path Data="{Binding Dots, Converter={StaticResource PointsToGeometryConverter}}"
+                  Fill="{Binding StrokeColor, Converter={StaticResource ColorToBrushConverter}}"/>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type models:PolygonModel}">
+            <Polygon Points="{Binding Points}"
+                     Fill="{Binding FillColor, Converter={StaticResource ColorToBrushConverter}}"
+                     Stroke="{Binding StrokeColor, Converter={StaticResource ColorToBrushConverter}}"
+                     StrokeThickness="{Binding StrokeThickness}"/>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type models:ImageModel}">
+            <Image Source="{Binding ImageSource}" Width="{Binding Width}" Height="{Binding Height}" Stretch="Fill">
+                <Image.LayoutTransform>
+                    <TransformGroup>
+                        <RotateTransform Angle="{Binding Rotation}"/>
+                        <ScaleTransform ScaleX="{Binding FlipHorizontal, Converter={StaticResource FlipConverter}}"
+                                        ScaleY="{Binding FlipVertical, Converter={StaticResource FlipConverter}}"/>
+                    </TransformGroup>
+                </Image.LayoutTransform>
+            </Image>
+        </DataTemplate>
+
+        <!-- More templates can be added here -->
+    </Window.Resources>
+
+    <DockPanel>
+        <!-- Toolbar -->
+        <ToolBarTray DockPanel.Dock="Top">
+            <ToolBar>
+                <Button Command="{Binding NewCommand}" ToolTip="New">New</Button>
+                <Button Command="{Binding OpenCommand}" ToolTip="Open">Open</Button>
+                <Button Command="{Binding SaveCommand}" ToolTip="Save">Save</Button>
+                <Separator/>
+                <Button Command="{Binding UndoCommand}" ToolTip="Undo">Undo</Button>
+                <Button Command="{Binding RedoCommand}" ToolTip="Redo">Redo</Button>
+                <Separator/>
+                <Button Command="{Binding SelectToolCommand}" CommandParameter="Pencil" ToolTip="Pencil">Pencil</Button>
+                <Button Command="{Binding SelectToolCommand}" CommandParameter="Eraser" ToolTip="Eraser">Eraser</Button>
+                <Button Command="{Binding SelectToolCommand}" CommandParameter="Line" ToolTip="Line">Line</Button>
+                <Button Command="{Binding SelectToolCommand}" CommandParameter="Rectangle" ToolTip="Rectangle">Rect</Button>
+                <Button Command="{Binding SelectToolCommand}" CommandParameter="Ellipse" ToolTip="Ellipse">Oval</Button>
+                <Button Command="{Binding SelectToolCommand}" CommandParameter="Polygon" ToolTip="Polygon">Poly</Button>
+                <Button Command="{Binding SelectToolCommand}" CommandParameter="Text" ToolTip="Text">Text</Button>
+                <Button Command="{Binding SelectToolCommand}" CommandParameter="Airbrush" ToolTip="Airbrush">Air</Button>
+                <Button Command="{Binding SelectToolCommand}" CommandParameter="Heart" ToolTip="Heart">Heart</Button>
+                <Button Command="{Binding SelectToolCommand}" CommandParameter="Lightning" ToolTip="Lightning">Light</Button>
+                <Separator/>
+                <Label VerticalAlignment="Center">Size:</Label>
+                <ComboBox Width="50" SelectedValue="{Binding BrushSize}" SelectedValuePath="Content">
+                    <ComboBoxItem>1</ComboBoxItem>
+                    <ComboBoxItem>2</ComboBoxItem>
+                    <ComboBoxItem>4</ComboBoxItem>
+                    <ComboBoxItem>8</ComboBoxItem>
+                    <ComboBoxItem>12</ComboBoxItem>
+                </ComboBox>
+                <Separator/>
+                <TextBox Width="100" Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}"/>
+                <CheckBox Content="B" IsChecked="{Binding IsBold}" VerticalAlignment="Center"/>
+                <CheckBox Content="I" IsChecked="{Binding IsItalic}" VerticalAlignment="Center"/>
+            </ToolBar>
+        </ToolBarTray>
+
+        <!-- Color Palette -->
+        <StackPanel DockPanel.Dock="Right" Width="100" Background="#F0F0F0">
+            <Label HorizontalAlignment="Center">Colors</Label>
+            <UniformGrid Columns="2">
+                <Button Background="Black" Command="{Binding SelectColorCommand}" CommandParameter="Black" Height="30"/>
+                <Button Background="White" Command="{Binding SelectColorCommand}" CommandParameter="White" Height="30"/>
+                <Button Background="Red" Command="{Binding SelectColorCommand}" CommandParameter="Red" Height="30"/>
+                <Button Background="Green" Command="{Binding SelectColorCommand}" CommandParameter="Green" Height="30"/>
+                <Button Background="Blue" Command="{Binding SelectColorCommand}" CommandParameter="Blue" Height="30"/>
+                <Button Background="Yellow" Command="{Binding SelectColorCommand}" CommandParameter="Yellow" Height="30"/>
+            </UniformGrid>
+            <Separator Height="20"/>
+            <Label HorizontalAlignment="Center">Current</Label>
+            <Border BorderBrush="Black" BorderThickness="1" Width="40" Height="40" Background="{Binding ForegroundColor, Converter={StaticResource ColorToBrushConverter}}" x:Name="ForeIndicator"/>
+        </StackPanel>
+
+        <!-- Drawing Canvas -->
+        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+            <ItemsControl ItemsSource="{Binding Shapes}" x:Name="DrawingCanvas">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <Canvas Background="White" Width="{Binding CanvasWidth}" Height="{Binding CanvasHeight}"
+                                helpers:MouseBehaviour.CanvasReference="{Binding .}"
+                                helpers:MouseBehaviour.MouseDownCommand="{Binding MouseDownCommand}"
+                                helpers:MouseBehaviour.MouseMoveCommand="{Binding MouseMoveCommand}"
+                                helpers:MouseBehaviour.MouseUpCommand="{Binding MouseUpCommand}"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemContainerStyle>
+                    <Style TargetType="ContentPresenter">
+                        <Setter Property="Canvas.Left" Value="{Binding X}"/>
+                        <Setter Property="Canvas.Top" Value="{Binding Y}"/>
+                    </Style>
+                </ItemsControl.ItemContainerStyle>
+            </ItemsControl>
+        </ScrollViewer>
+    </DockPanel>
+</Window>
